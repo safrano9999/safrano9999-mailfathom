@@ -48,6 +48,7 @@ public sealed class MailSynchronizationRunLedger
     public void RecordRunQueued(MailAccountId accountId) =>
         this.Update(accountId, state => state with
         {
+            AwaitingCompletion = true,
             Phase = MailAccountRunPhase.WaitingForRunSlot,
             NextRunDueAt = null,
         });
@@ -57,6 +58,7 @@ public sealed class MailSynchronizationRunLedger
     public void RecordRunStarted(MailAccountId accountId) =>
         this.Update(accountId, state => state with
         {
+            AwaitingCompletion = true,
             Phase = MailAccountRunPhase.Running,
             NextRunDueAt = null,
         });
@@ -83,7 +85,7 @@ public sealed class MailSynchronizationRunLedger
             failedFolderCount,
             mutationConvergenceFailed);
 
-        this.Update(accountId, state => state with { LastRun = report });
+        this.Update(accountId, state => state with { LastRun = report, AwaitingCompletion = false });
     }
 
     /// <summary>Records the wait one account is about to take, and the failure count that wait was grown from.</summary>
@@ -106,6 +108,7 @@ public sealed class MailSynchronizationRunLedger
 
         this.Update(accountId, state => state with
         {
+            AwaitingCompletion = false,
             Phase = MailAccountRunPhase.WaitingForNextRun,
             NextRunDueAt = dueAt,
             ConsecutiveFailureCount = consecutiveFailureCount,

@@ -52,6 +52,18 @@ public sealed class MailSynchronizationRunLedgerTests
             new[] { queued, running, waiting });
     }
 
+    /// <summary>A completed pass cannot be joined while the supervisor is still computing its next wait.</summary>
+    [Fact]
+    public void RecordRunEnded_ImmediatelyClosesThePassToManualRequests()
+    {
+        var ledger = new MailSynchronizationRunLedger(new FakeTimeProvider(Start));
+        ledger.RecordRunQueued(Work);
+        Assert.True(ledger.ReadAccount(Work).AwaitingCompletion);
+        ledger.RecordRunStarted(Work);
+        ledger.RecordRunEnded(Work, scheduledFolderCount: 1, failedFolderCount: 0, mutationConvergenceFailed: false);
+        Assert.False(ledger.ReadAccount(Work).AwaitingCompletion);
+    }
+
     /// <summary>The instant is what a status surface reads, so the delay is anchored to the ledger's own clock rather than left to whoever asks.</summary>
     [Fact]
     public void RecordNextRunDue_ReportsTheInstantTheWaitEndsAndTheFailuresItGrewFrom()
