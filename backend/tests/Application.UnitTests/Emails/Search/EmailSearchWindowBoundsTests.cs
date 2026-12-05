@@ -11,6 +11,15 @@ namespace MailFathom.Application.UnitTests.Emails.Search;
 /// <summary>Covers the two bounds that decide how much a search may return: the window and the snippets inside it.</summary>
 public sealed class EmailSearchWindowBoundsTests
 {
+    [Fact]
+    public void ResultLimit_ConfiguredMaximum_AcceptsTheBoundaryAndRejectsLargerRequests()
+    {
+        var limits = new RankedSearchLimits(2000);
+        Assert.Equal(2000, EmailSearchResultLimit.FromRequested(2000, limits.Maximum).Value);
+        Assert.Equal(20, EmailSearchResultLimit.FromRequested(null, limits.Maximum).Value);
+        Assert.Throws<EmailSearchResultLimitOutOfRangeException>(() => EmailSearchResultLimit.FromRequested(2001, limits.Maximum));
+    }
+
     [Theory]
     [InlineData(1)]
     [InlineData(EmailSearchResultLimit.DefaultValue)]

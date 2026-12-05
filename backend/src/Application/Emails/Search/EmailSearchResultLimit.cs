@@ -49,19 +49,20 @@ public readonly record struct EmailSearchResultLimit
 
     /// <summary>Creates a limit from what a request asked for.</summary>
     /// <param name="value">The requested number of results.</param>
+    /// <param name="maximum">The configured maximum for one request.</param>
     /// <returns>The validated limit.</returns>
     /// <exception cref="EmailSearchResultLimitOutOfRangeException">Thrown when <paramref name="value" /> is below one or above <see cref="MaximumValue" />.</exception>
-    public static EmailSearchResultLimit Create(int value) => value is >= 1 and <= MaximumValue
+    public static EmailSearchResultLimit Create(int value, int maximum = MaximumValue) => value >= 1 && value <= maximum
         ? new EmailSearchResultLimit(value)
-        : throw new EmailSearchResultLimitOutOfRangeException(value, MaximumValue);
+        : throw new EmailSearchResultLimitOutOfRangeException(value, maximum);
 
     /// <summary>Creates a limit from a request that may not have named one.</summary>
     /// <param name="value">The requested number of results, or <see langword="null" /> when the request named none.</param>
+    /// <param name="maximum">The configured maximum for one request.</param>
     /// <returns>The validated limit, or <see cref="Default" /> when the request named none.</returns>
     /// <exception cref="EmailSearchResultLimitOutOfRangeException">Thrown when <paramref name="value" /> is named and outside the accepted range.</exception>
-    public static EmailSearchResultLimit FromRequested(int? value) => value is { } requested
-        ? Create(requested)
-        : Default;
+    public static EmailSearchResultLimit FromRequested(int? value, int maximum = MaximumValue) =>
+        Create(value ?? Math.Min(DefaultValue, maximum), maximum);
 
     /// <inheritdoc />
     public override string ToString() => this.Value.ToString(CultureInfo.InvariantCulture);

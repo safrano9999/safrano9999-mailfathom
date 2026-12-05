@@ -153,9 +153,9 @@ internal static class ClientMailSearchEndpoint
         {
             return Refuse("The cursor was issued for a different search, so the query and the filters have to be the ones it was taken under.");
         }
-        catch (EmailSearchResultLimitOutOfRangeException)
+        catch (EmailSearchResultLimitOutOfRangeException error)
         {
-            return Refuse($"A page holds between 1 and {EmailSearchResultLimit.MaximumValue} results.");
+            return Refuse($"A page holds between 1 and {error.MaximumResultLimit} results.");
         }
         catch (MailAccountNotAccessibleException)
         {

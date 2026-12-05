@@ -82,6 +82,8 @@ public sealed class MailSearchBrowser
     private readonly IMailboxReadTelemetry readTelemetry;
     private readonly AccessAuthorization authorization;
 
+    private readonly int maximumSearchResults;
+
     /// <summary>Initializes the use case.</summary>
     /// <param name="searchIndexReader">Ranks mail against the query text and reads the window a ranking selected.</param>
     /// <param name="categories">Puts on each result the categories its account shows.</param>
@@ -93,6 +95,7 @@ public sealed class MailSearchBrowser
     /// <param name="egressGuard">Scans what the page is about to publish, where this deployment scans anything.</param>
     /// <param name="readTelemetry">Publishes the search as the operation it is, beside the call it happened inside.</param>
     /// <param name="authorization">Answers which principal reached this use case.</param>
+    /// <param name="searchLimits">The configured ranked search bound.</param>
     /// <exception cref="ArgumentNullException">Thrown when any argument is <see langword="null" />.</exception>
     public MailSearchBrowser(
         IEmailSearchIndexReader searchIndexReader,
@@ -104,7 +107,8 @@ public sealed class MailSearchBrowser
         EmailSearchSnippetBounds snippetBounds,
         SensitiveContentEgressGuard egressGuard,
         IMailboxReadTelemetry readTelemetry,
-        AccessAuthorization authorization)
+        AccessAuthorization authorization,
+        RankedSearchLimits? searchLimits = null)
     {
         ArgumentNullException.ThrowIfNull(searchIndexReader);
         ArgumentNullException.ThrowIfNull(categories);
@@ -117,6 +121,7 @@ public sealed class MailSearchBrowser
         ArgumentNullException.ThrowIfNull(readTelemetry);
         ArgumentNullException.ThrowIfNull(authorization);
 
+        this.maximumSearchResults = searchLimits?.Maximum ?? EmailSearchResultLimit.MaximumValue;
         this.searchIndexReader = searchIndexReader;
         this.categories = categories;
         this.attachmentMatchReader = attachmentMatchReader;
@@ -159,7 +164,7 @@ public sealed class MailSearchBrowser
             await this.egressGuard.ReadPostureAcrossAccountsOfAsync(this.scopeResolver.User, cancellationToken));
 
         var rankedList = await this.RankedListAsync(request, cancellationToken);
-        var pageSize = EmailSearchResultLimit.FromRequested(request.PageSize);
+        var pageSize = EmailSearchResultLimit.FromRequested(request.PageSize, this.maximumSearchResults);
         var boundary = ContinuationBoundary(request.Cursor, rankedList);
 
         // Every value has been validated by this point, so a deployment serving this user no account answers the same
@@ -288,7 +293,7 @@ public sealed class MailSearchBrowser
     {
         using var ranking = this.readTelemetry.BeginSearchRanking(cancellationToken);
 
-        var depth = RankedSearchList.MaximumRankedDepth;
+        var depth = Math.Max(RankedSearchList.MaximumRankedDepth, this.maximumSearchResults);
 
         var semantic = await this.semanticSearch.FindNearestCandidatesAsync(
             rankedList.Selection,

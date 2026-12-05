@@ -24,6 +24,7 @@ using MailFathom.Application.EmailContent.Storage;
 using MailFathom.Application.EmailContent.Storage.Reclamation;
 using MailFathom.Application.Emails.Embeddings.Limits;
 using MailFathom.Application.Emails.Embeddings.Vectorization;
+using MailFathom.Application.Emails.Search;
 using MailFathom.Application.Folders;
 using MailFathom.Application.Folders.Local;
 using MailFathom.Application.Jobs.Execution;
@@ -165,6 +166,9 @@ internal static class HostComposition
         AddPlatformDefaults(builder);
         AddPersistedConfiguration(builder);
         BoundSettings.AddTo(builder.Services, builder.Configuration);
+        var maximumSearchResults = builder.Configuration.GetValue<int?>("MAILFATHOM_SEARCH_MAX_RESULTS")
+            ?? EmailSearchResultLimit.MaximumValue;
+        builder.Services.AddSingleton(new RankedSearchLimits(maximumSearchResults));
         RefuseTheWithdrawnUserAndMailboxSections(builder);
 
         AddSensitiveContentScanning(builder);

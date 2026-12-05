@@ -43,6 +43,7 @@ internal sealed record SearchEmailsToolResult
     /// <summary>Publishes a window the use case answered.</summary>
     /// <param name="result">The window to publish.</param>
     /// <param name="snippetBounds">How much of a message's body this deployment lets one result show.</param>
+    /// <param name="maximum">The configured result count bound.</param>
     /// <param name="accountNames">Reads the name each named account is published under.</param>
     /// <returns>The wire representation of <paramref name="result" />.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="result" />, <paramref name="snippetBounds" />, or <paramref name="accountNames" /> is <see langword="null" />.</exception>
@@ -56,7 +57,8 @@ internal sealed record SearchEmailsToolResult
     public static SearchEmailsToolResult From(
         SearchEmailsResult result,
         EmailSearchSnippetBounds snippetBounds,
-        PublishedAccountNames accountNames)
+        PublishedAccountNames accountNames,
+        int maximum = EmailSearchResultLimit.MaximumValue)
     {
         ArgumentNullException.ThrowIfNull(result);
         ArgumentNullException.ThrowIfNull(snippetBounds);
@@ -67,7 +69,7 @@ internal sealed record SearchEmailsToolResult
             Matches =
             [
                 .. result.Matches
-                    .Take(EmailSearchResultLimit.MaximumValue)
+                    .Take(maximum)
                     .Select(match => SearchedEmailMatch.From(match, snippetBounds, accountNames)),
             ],
             RetrievalMode = Published(result.RetrievalMode),
