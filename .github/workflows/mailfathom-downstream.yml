@@ -35,24 +35,28 @@ jobs:
             grep -q '(HTTP 404)' /tmp/package-error || { cat /tmp/package-error; exit 1; }
           fi
       - name: Require the patched release branch
-        run: test "$GITHUB_REF_NAME" = sync-api-v0.8.0
+        run: test "$GITHUB_REF_NAME" = main
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: '10.0.401'
-      - name: Test the supervisor wake and compile the patched host
+      - name: Test the account supervisor
         run: |
           set -euo pipefail
           tests=backend/tests/Application.UnitTests/Application.UnitTests.csproj
           dotnet restore "$tests" --locked-mode
           dotnet test --project "$tests" --configuration Release --no-restore
-          dotnet restore backend/src/Host/Host.csproj --locked-mode
-          dotnet publish backend/src/Host/Host.csproj --configuration Release --no-restore -p:UseAppHost=false -p:SourceRevisionId="$GITHUB_SHA" --output build/published
       - uses: docker/setup-buildx-action@v3
       - name: Build candidate
         uses: docker/build-push-action@v6
         with:
           context: .
-          file: .github/scripts/Containerfile
+          file: deploy/docker/Dockerfile
+          target: runtime
+          build-args: |
+            DOTNET_ASPNET_IMAGE=mcr.microsoft.com/dotnet/aspnet:10.0.15-noble-chiseled-extra
+            IMAGE_VERSION=0.9.0
+            IMAGE_REVISION=${{ github.sha }}
+            IMAGE_RELEASE_CHANNEL=downstream
           platforms: linux/amd64
           pull: true
           load: true

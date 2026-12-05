@@ -28,6 +28,9 @@ public sealed record MailAccountRunState(
     int ConsecutiveFailureCount,
     MailAccountRunReport? LastRun)
 {
+    /// <summary>Gets whether the queued or running pass still has a completion to report.</summary>
+    public bool AwaitingCompletion { get; init; }
+
     /// <summary>Gets the state of an account whose supervisor has not run it yet.</summary>
     public static MailAccountRunState NotStarted { get; } = new(
         MailAccountRunPhase.NotStarted,
