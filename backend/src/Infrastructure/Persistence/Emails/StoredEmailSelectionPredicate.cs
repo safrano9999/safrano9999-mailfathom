@@ -74,6 +74,13 @@ internal static class StoredEmailSelectionPredicate
             emails = emails.Where(email => email.SenderNormalizedAddress == senderAddress);
         }
 
+        if (selection.SenderDomain is { } senderDomain)
+        {
+            var pattern = "%@" + EscapePattern(senderDomain);
+            emails = emails.Where(email => email.SenderNormalizedAddress != null
+                && EF.Functions.Like(email.SenderNormalizedAddress, pattern, PatternEscapeCharacter));
+        }
+
         if (selection.RecipientNormalizedAddress is { } recipientAddress)
         {
             emails = emails.Where(email =>
@@ -371,11 +378,10 @@ internal static class StoredEmailSelectionPredicate
     /// pattern. Leaving them unescaped would let a fragment of <c>%</c> match every subject, which is a filter nobody
     /// asked for and a scan nobody planned.
     /// </remarks>
-    private static string ContainmentPattern(string fragment) => string.Concat(
-        "%",
-        fragment
+    private static string ContainmentPattern(string fragment) => string.Concat("%", EscapePattern(fragment), "%");
+
+    private static string EscapePattern(string fragment) => fragment
             .Replace("\\", "\\\\", StringComparison.Ordinal)
             .Replace("%", "\\%", StringComparison.Ordinal)
-            .Replace("_", "\\_", StringComparison.Ordinal),
-        "%");
+            .Replace("_", "\\_", StringComparison.Ordinal);
 }

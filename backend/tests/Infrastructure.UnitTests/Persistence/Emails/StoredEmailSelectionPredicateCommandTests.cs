@@ -30,6 +30,15 @@ public sealed class StoredEmailSelectionPredicateCommandTests
 
     private static MailFolderIdentity JunkFolder { get; } = new(MailAccountId.Create("primary"), MailFolderAlias.Create("JUNK"));
 
+    [Fact]
+    public void Matching_SenderDomain_BindsAnExactMailboxSuffix()
+    {
+        var command = CommandFor(SelectionWith(senderDomain: "bank.example"));
+        Assert.Contains("SenderNormalizedAddress", NarrowingIn(command), StringComparison.Ordinal);
+        Assert.Contains("LIKE", NarrowingIn(command), StringComparison.Ordinal);
+        Assert.Contains("'%@BANK.EXAMPLE'", DeclarationsIn(command), StringComparison.Ordinal);
+    }
+
     /// <summary>
     /// The flag is a column of its own, so the filter is a comparison rather than anything the snapshot has to be
     /// unpacked for — and it is a comparison against the value the caller asked for. Reading only the column name would
@@ -368,7 +377,8 @@ public sealed class StoredEmailSelectionPredicateCommandTests
         bool? isFlagged = null,
         string? keyword = null,
         EmailMarkSelection? mark = null,
-        EmailCategorySelection? category = null) => MailboxEmailSelection.Create(
+        EmailCategorySelection? category = null,
+        string? senderDomain = null) => MailboxEmailSelection.Create(
         MailboxScope.NothingReadable,
         senderAddress: null,
         recipientAddress: null,
@@ -380,5 +390,6 @@ public sealed class StoredEmailSelectionPredicateCommandTests
         keyword,
         hasAttachments: null,
         mark,
-        category);
+        category,
+        senderDomain);
 }

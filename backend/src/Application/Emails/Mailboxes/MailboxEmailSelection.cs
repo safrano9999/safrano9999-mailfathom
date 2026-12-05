@@ -65,7 +65,8 @@ public sealed record MailboxEmailSelection
         string? keyword,
         bool? hasAttachments,
         EmailMarkSelection? mark,
-        EmailCategorySelection? category)
+        EmailCategorySelection? category,
+        string? senderDomain)
     {
         this.Scope = scope;
         this.Mark = mark;
@@ -79,6 +80,7 @@ public sealed record MailboxEmailSelection
         this.Keyword = keyword;
         this.HasAttachments = hasAttachments;
         this.Category = category;
+        this.SenderDomain = senderDomain;
         this.CanonicalText = this.ComputeCanonicalText();
     }
 
@@ -87,6 +89,9 @@ public sealed record MailboxEmailSelection
 
     /// <summary>Gets the comparison form of the address the sender must carry, or <see langword="null" /> when any sender matches.</summary>
     public string? SenderNormalizedAddress { get; }
+
+    /// <summary>Gets the exact domain in the comparison form stored sender addresses use.</summary>
+    public string? SenderDomain { get; }
 
     /// <summary>Gets the comparison form of the address a recipient must carry, or <see langword="null" /> when any recipient matches.</summary>
     /// <remarks>
@@ -177,6 +182,7 @@ public sealed record MailboxEmailSelection
     /// <param name="keyword">The keyword an email must carry, in any case, or <see langword="null" /> for any.</param>
     /// <param name="hasAttachments">Whether attachments are required, or <see langword="null" /> for either.</param>
     /// <param name="mark">The reading a derivation must have made about the email, or <see langword="null" /> when no reading is required.</param>
+    /// <param name="senderDomain">The exact domain of the sender mailbox.</param>
     /// <param name="category">The category an email must be recorded under, already read against what the accounts offer, or <see langword="null" /> for any.</param>
     /// <returns>The validated selection.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="scope" /> is <see langword="null" />.</exception>
@@ -198,7 +204,8 @@ public sealed record MailboxEmailSelection
         string? keyword,
         bool? hasAttachments,
         EmailMarkSelection? mark = null,
-        EmailCategorySelection? category = null)
+        EmailCategorySelection? category = null,
+        string? senderDomain = null)
     {
         ArgumentNullException.ThrowIfNull(scope);
 
@@ -223,7 +230,8 @@ public sealed record MailboxEmailSelection
             ComparableKeyword(keyword),
             hasAttachments,
             mark,
-            category);
+            category,
+            NormalizeSenderDomain(senderDomain));
     }
 
     /// <summary>Writes one value with its own length in front of it, so nothing a caller supplies can imitate a separator.</summary>
@@ -282,6 +290,22 @@ public sealed record MailboxEmailSelection
         // one carrying a control character, and the caller is told that rather than that it named no known identity.
         return EmailKeywords.Normalized(keyword)
             ?? throw MailboxQueryFilterInvalidException.ContainsControlCharacter("keyword");
+    }
+
+    private static string? NormalizeSenderDomain(string? senderDomain)
+    {
+        if (string.IsNullOrWhiteSpace(senderDomain))
+        {
+            return null;
+        }
+
+        var name = senderDomain.Trim();
+        if (name.Length > 253 || name.EndsWith('.') || Uri.CheckHostName(name) != UriHostNameType.Dns)
+        {
+            throw MailboxQueryFilterInvalidException.NotAUsableIdentifier("sender domain");
+        }
+
+        return name.ToUpperInvariant();
     }
 
     private static string? BoundedSubjectFragment(string? subjectFragment)
@@ -347,7 +371,8 @@ public sealed record MailboxEmailSelection
         // f3 rather than f2 — a cursor issued before it existed names a row in a result set this reading no longer
         // produces.
         LengthPrefixed(this.Mark?.CanonicalText ?? CanonicalAbsentValue),
-        CanonicalOptionalText(this.Category?.ComparableName));
+        CanonicalOptionalText(this.Category?.ComparableName))
+        + (this.SenderDomain is { } domain ? LengthPrefixed(domain) : string.Empty);
 
     /// <summary>Writes an optional free-text filter, marking whether one was named ahead of what it said.</summary>
     /// <remarks>

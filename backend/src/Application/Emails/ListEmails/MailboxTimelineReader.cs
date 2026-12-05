@@ -225,7 +225,8 @@ public sealed class MailboxTimelineReader
             request.Keyword,
             request.HasAttachments,
             request.Direction,
-            category: this.offeredCategories.SelectionWithin(scope, request.Category));
+            category: this.offeredCategories.SelectionWithin(scope, request.Category),
+            senderDomain: request.SenderDomain);
     }
 
     /// <summary>Reads the position a cursor names, after establishing that the cursor belongs to this request.</summary>

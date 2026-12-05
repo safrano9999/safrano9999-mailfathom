@@ -551,6 +551,7 @@ Every argument is optional.
 | `accounts` | `string[]` | Accounts to read, each named by the identifier the deployment generated for it or by the display name it is published under; the identifier is unique across the deployment and the display name within the caller's assigned set. Omitted reads every account the caller is assigned; a name reaching none of them is refused with `53001` |
 | `folders` | `string[]` | Folders to read, each named by the `folderId` `list_accounts` reports or by the role it plays, written `role:Junk`. Omitted reads every folder of the accounts in scope. Text that is neither an identity nor a role, such as an alias, is refused with `51002`; a role no folder of an account in scope carries is refused with `53003` |
 | `senderAddress` | `string` | The whole address the sender must carry, in any case — not a fragment |
+| `senderDomain` | `string` | Exact sender domain, ignoring case. For example, `bank.example` matches `info@bank.example` and excludes subdomains. |
 | `recipientAddress` | `string` | The whole address a `To` or `Cc` recipient must carry. `Reply-To` is stored and filterable through the use case but not searched here |
 | `subjectFragment` | `string` | Text the subject must contain, case-insensitively, up to 256 characters. Wildcards a caller writes match themselves |
 | `receivedOnOrAfter` | `date-time` | Inclusive start of the received range |
@@ -956,6 +957,7 @@ how the extracts are cut, and why there is no cursor — where those are enforce
 | `accounts` | `string[]` | Accounts to search, each named by the identifier the deployment generated for it or by the display name it is published under; the identifier is unique across the deployment and the display name within the caller's assigned set. Omitted searches every account the caller is assigned; a name reaching none of them is refused with `53001` |
 | `folders` | `string[]` | Folders to search, each named by the `folderId` `list_accounts` reports or by the role it plays, written `role:Junk`. Omitted searches every folder of the accounts in scope. Text that is neither an identity nor a role, such as an alias, is refused with `51002`; a role no folder of an account in scope carries is refused with `53003` |
 | `senderAddress` | `string` | The whole address the sender must carry, in any case — not a fragment |
+| `senderDomain` | `string` | Exact sender domain, ignoring case. For example, `bank.example` matches `info@bank.example` and excludes subdomains. |
 | `recipientAddress` | `string` | The whole address a `To` or `Cc` recipient must carry |
 | `subjectFragment` | `string` | Text the subject must contain, case-insensitively, up to 256 characters |
 | `receivedOnOrAfter` | `date-time` | Inclusive start of the received range |
