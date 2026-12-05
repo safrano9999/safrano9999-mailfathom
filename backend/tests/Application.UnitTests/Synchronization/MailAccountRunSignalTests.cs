@@ -20,6 +20,23 @@ public sealed class MailAccountRunSignalTests
     private static readonly MailAccountId Account = MailAccountId.Create("personal");
     private static readonly MailAccountId Another = MailAccountId.Create("work");
 
+    /// <summary>A duplicate manual request must not bring the following scheduled pass forward.</summary>
+    [Fact]
+    public void TryWakeWaiting_CoalescesManualRequests()
+    {
+        var signal = new MailAccountRunSignal();
+        Assert.False(signal.TryWakeWaiting(Account));
+        using (var waiting = signal.Register(Account, CancellationToken.None))
+        {
+            Assert.True(signal.TryWakeWaiting(Account));
+            Assert.True(waiting.Token.IsCancellationRequested);
+            Assert.False(signal.TryWakeWaiting(Account));
+        }
+
+        using var next = signal.Register(Account, CancellationToken.None);
+        Assert.False(next.Token.IsCancellationRequested);
+    }
+
     [Fact]
     public void BringForward_AWaitAlreadyRegistered_EndsThatWait()
     {

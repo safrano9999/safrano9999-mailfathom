@@ -2,6 +2,10 @@
 // Licensed under the GNU Affero General Public License, Version 3. See LICENSE in the project root for license information.
 // Project repository: https://github.com/fathomise/MailFathom
 
+using MailFathom.Application.Access;
+using MailFathom.Application.Accounts;
+using MailFathom.Application.Coordination;
+using MailFathom.Application.Synchronization;
 using MailFathom.Application.Synchronization.Administration;
 using MailFathom.Domain.Access;
 using MailFathom.Host.Security.Endpoints;
@@ -51,6 +55,46 @@ internal static class MailboxSynchronizationStatusEndpoint
 
         api.MapGet(StatusRoute, ReadStatusAsync)
             .RequirePermissionOverTarget(MailFathomPermission.AdminRead);
+
+        api.MapPost(StatusRoute + "/request", RequestAsync)
+            .RequirePermissionOverTarget(MailFathomPermission.AdminOperate);
+    }
+
+    /// <summary>Brings forward the named account's local supervisor or joins the pass already in progress.</summary>
+    private static async Task<IResult> RequestAsync(
+        [FromQuery] string? account,
+        [FromServices] IDeploymentMailAccountCatalog accounts,
+        [FromServices] AccessAuthorization authorization,
+        [FromServices] IWorkLeaseStore leases,
+        [FromServices] ReplicaIdentity replica,
+        [FromServices] MailSynchronizationRunLedger ledger,
+        [FromServices] MailAccountRunSignal signal,
+        CancellationToken cancellationToken)
+    {
+        if (await AdminAccountRequest.ResolveCoveredAsync(account, MailFathomPermission.AdminOperate, accounts, authorization, cancellationToken) is not { } target)
+        {
+            return AdminAccountRequest.Refuse(account);
+        }
+
+        var holders = await leases.ReadHeldAsync([MailAccountSupervisionScope.For(target)], cancellationToken);
+        if (!accounts.SynchronizationEnabled || holders is not [var holder] || holder.Replica != replica)
+        {
+            return TypedResults.Conflict("This replica is not supervising the account.");
+        }
+
+        var state = ledger.ReadAccount(target);
+        var active = state.Phase is MailAccountRunPhase.Running or MailAccountRunPhase.WaitingForRunSlot;
+        if (!active && !signal.TryWakeWaiting(target))
+        {
+            return TypedResults.Conflict("The supervisor is changing phase. Read status and retry.");
+        }
+
+        return TypedResults.Accepted("/api/admin" + StatusRoute, new
+        {
+            Account = target.Value,
+            State = active ? "alreadyRunning" : "requested",
+            PreviousEndedAt = state.LastRun?.EndedAt,
+        });
     }
 
     /// <summary>Reports where the synchronization of each configured account the caller's scope covers stands.</summary>

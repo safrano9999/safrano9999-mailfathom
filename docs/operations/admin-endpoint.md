@@ -787,6 +787,13 @@ reads every organization rather than one page.
 
 ### Reading what synchronization is doing
 
+This downstream build also accepts `POST /api/admin/mailbox/synchronization/request?account=<id>`
+with `mailfathom.admin.operate` scoped to that account. Send it to the supervising replica.
+A 202 response carries `requested` or `alreadyRunning` and the previous completion time.
+Read the account's status until its `lastRun.endedAt` advances, then check `lastRun.failed`.
+A 409 indicates that this replica cannot accept the request or the supervisor is changing phase.
+Read status again before retrying. Requests use the existing account scheduler and concurrency limits.
+
 `mfctl mailbox status` is the command to run when mail is not arriving. Nothing else a deployment ships answers that
 question: a run that is failing, backing off, or standing still on one folder is visible in telemetry and in the log,
 and without a metrics stack it reaches you as a mailbox that looks empty rather than as a worker that has stopped.
