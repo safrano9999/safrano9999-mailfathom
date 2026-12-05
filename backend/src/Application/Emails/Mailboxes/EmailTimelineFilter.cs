@@ -67,6 +67,7 @@ public sealed record EmailTimelineFilter
     /// <param name="hasAttachments">Whether attachments are required, or <see langword="null" /> for either.</param>
     /// <param name="direction">The end of the timeline to read from.</param>
     /// <param name="mark">The reading a derivation must have made about the email, or <see langword="null" /> when no reading is required.</param>
+    /// <param name="senderDomain">The exact domain of the sender mailbox.</param>
     /// <param name="category">The category an email must be recorded under, already read against what the accounts offer, or <see langword="null" /> for any.</param>
     /// <returns>The validated filter.</returns>
     /// <exception cref="ArgumentNullException">Thrown when <paramref name="scope" /> is <see langword="null" />.</exception>
@@ -85,7 +86,8 @@ public sealed record EmailTimelineFilter
         bool? hasAttachments,
         EmailTimelineDirection direction,
         EmailMarkSelection? mark = null,
-        EmailCategorySelection? category = null) => ReadIn(
+        EmailCategorySelection? category = null,
+        string? senderDomain = null) => ReadIn(
         MailboxEmailSelection.Create(
             scope,
             senderAddress,
@@ -98,7 +100,8 @@ public sealed record EmailTimelineFilter
             keyword,
             hasAttachments,
             mark,
-            category),
+            category,
+            senderDomain),
         direction);
 
     /// <summary>Reads an already validated selection from one end of the timeline.</summary>

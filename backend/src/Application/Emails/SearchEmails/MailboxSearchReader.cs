@@ -486,6 +486,7 @@ public sealed class MailboxSearchReader
             request.IsFlagged,
             request.Keyword,
             request.HasAttachments,
-            category: this.offeredCategories.SelectionWithin(scope, request.Category));
+            category: this.offeredCategories.SelectionWithin(scope, request.Category),
+            senderDomain: request.SenderDomain);
     }
 }

@@ -40,6 +40,9 @@ public sealed record SearchEmailsRequest
     /// <summary>Gets the address the sender must carry, in any case, or <see langword="null" /> for any sender.</summary>
     public string? SenderAddress { get; init; }
 
+    /// <summary>Gets the exact domain of the sender mailbox.</summary>
+    public string? SenderDomain { get; init; }
+
     /// <summary>Gets the address a <c>To</c> or <c>Cc</c> recipient must carry, or <see langword="null" /> for any recipient.</summary>
     public string? RecipientAddress { get; init; }
 

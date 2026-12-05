@@ -56,6 +56,7 @@ internal sealed class ListEmailsTool(
     /// <summary>Lists a bounded page of summaries from the local mailbox copy.</summary>
     /// <param name="accounts">The accounts to read, named by identifier or display name, or none to read every account the caller's user owns.</param>
     /// <param name="folders">The folders to read, each named by its identity or by role, or none to read every folder of those accounts.</param>
+    /// <param name="senderDomain">The exact domain of the sender mailbox.</param>
     /// <param name="senderAddress">The address the sender must carry.</param>
     /// <param name="recipientAddress">The address a <c>To</c> or <c>Cc</c> recipient must carry.</param>
     /// <param name="subjectFragment">Text the subject must contain.</param>
@@ -125,6 +126,8 @@ internal sealed class ListEmailsTool(
         int? pageSize = null,
         [Description("The nextCursor value from a previous call, to read the following page. Reuse it only with the same filters and direction; presenting it with different ones is refused. Changing only the page size is allowed.")]
         string? cursor = null,
+        [Description(MailboxFilterDescriptions.SenderDomain)]
+        string? senderDomain = null,
         CancellationToken cancellationToken = default)
     {
         var request = new ListEmailsRequest
@@ -132,6 +135,7 @@ internal sealed class ListEmailsTool(
             Accounts = MailboxScopeArguments.Accounts(accounts),
             Folders = MailboxScopeArguments.Folders(folders),
             SenderAddress = senderAddress,
+            SenderDomain = senderDomain,
             RecipientAddress = recipientAddress,
             SubjectFragment = subjectFragment,
             ReceivedOnOrAfter = receivedOnOrAfter,

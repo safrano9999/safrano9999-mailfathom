@@ -32,6 +32,10 @@ internal static class MailboxFilterDescriptions
         + "without regard to case; a non-empty value that is not a usable mail address is refused. Omit to match any "
         + "sender, which an empty string does too.";
 
+    /// <summary>Describes the exact sender domain filter.</summary>
+    public const string SenderDomain =
+        "Return mail from any mailbox at this exact domain, ignoring case. Supply example.com without an at sign or wildcard. Subdomains are separate.";
+
     /// <summary>The <c>recipientAddress</c> filter, which reads <c>To</c> and <c>Cc</c> and never <c>Reply-To</c>.</summary>
     public const string RecipientAddress =
         "Return only emails addressed to this mail address in their To or Cc header. Matched as a whole address rather "

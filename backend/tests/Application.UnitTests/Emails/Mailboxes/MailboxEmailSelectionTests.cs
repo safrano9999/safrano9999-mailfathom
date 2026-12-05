@@ -24,6 +24,24 @@ public sealed class MailboxEmailSelectionTests
         MailAccountId.Create("acct-1");
 
     [Fact]
+    public void Create_SenderDomain_NormalizesCaseAndBindsTheCursor()
+    {
+        var selection = SelectionWith(senderDomain: " Bank.Example ");
+        Assert.Equal("BANK.EXAMPLE", selection.SenderDomain);
+        Assert.Equal(selection.CanonicalText, SelectionWith(senderDomain: "bank.example").CanonicalText);
+        Assert.NotEqual(selection.CanonicalText, SelectionWith().CanonicalText);
+        Assert.NotEqual(selection.CanonicalText, SelectionWith(senderDomain: "sub.bank.example").CanonicalText);
+    }
+
+    [Theory]
+    [InlineData("*@bank.example")]
+    [InlineData("user@bank.example")]
+    public void Create_MailboxInsteadOfSenderDomain_RejectsInput(string input)
+    {
+        Assert.Throws<MailboxQueryFilterInvalidException>(() => SelectionWith(senderDomain: input));
+    }
+
+    [Fact]
     public void Create_AddressFilters_KeepTheComparisonFormPersistenceIndexes()
     {
         // Act
@@ -452,7 +470,8 @@ public sealed class MailboxEmailSelectionTests
         string? keyword = null,
         bool? hasAttachments = null,
         EmailMarkSelection? mark = null,
-        EmailCategorySelection? category = null) => MailboxEmailSelection.Create(
+        EmailCategorySelection? category = null,
+        string? senderDomain = null) => MailboxEmailSelection.Create(
         scope ?? MailboxScope.NothingReadable,
         senderAddress,
         recipientAddress,
@@ -464,5 +483,6 @@ public sealed class MailboxEmailSelectionTests
         keyword,
         hasAttachments,
         mark,
-        category);
+        category,
+        senderDomain);
 }

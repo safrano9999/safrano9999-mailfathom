@@ -68,6 +68,7 @@ internal sealed class SearchEmailsTool(
     /// <param name="queryText">The text to search for.</param>
     /// <param name="accounts">The accounts to search, named by identifier or display name, or none to search every account the caller's user owns.</param>
     /// <param name="folders">The folders to search, each named by its identity or by role, or none to search every folder of those accounts.</param>
+    /// <param name="senderDomain">The exact domain of the sender mailbox.</param>
     /// <param name="senderAddress">The address the sender must carry.</param>
     /// <param name="recipientAddress">The address a <c>To</c> or <c>Cc</c> recipient must carry.</param>
     /// <param name="subjectFragment">Text the subject must contain.</param>
@@ -144,6 +145,8 @@ internal sealed class SearchEmailsTool(
         string? category = null,
         [Description("How many ranked results to return, from 1 to 50. Omit to take the default of 20. A value outside the range is refused rather than clamped, so a window is never smaller than it claims to be.")]
         int? resultLimit = null,
+        [Description(MailboxFilterDescriptions.SenderDomain)]
+        string? senderDomain = null,
         CancellationToken cancellationToken = default)
     {
         var request = new SearchEmailsRequest
@@ -152,6 +155,7 @@ internal sealed class SearchEmailsTool(
             Accounts = MailboxScopeArguments.Accounts(accounts),
             Folders = MailboxScopeArguments.Folders(folders),
             SenderAddress = senderAddress,
+            SenderDomain = senderDomain,
             RecipientAddress = recipientAddress,
             SubjectFragment = subjectFragment,
             ReceivedOnOrAfter = receivedOnOrAfter,
