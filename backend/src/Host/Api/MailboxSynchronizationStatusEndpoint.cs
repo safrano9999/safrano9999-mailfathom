@@ -83,7 +83,7 @@ internal static class MailboxSynchronizationStatusEndpoint
         }
 
         var state = ledger.ReadAccount(target);
-        var active = state.Phase is MailAccountRunPhase.Running or MailAccountRunPhase.WaitingForRunSlot;
+        var active = state.AwaitingCompletion;
         if (!active && !signal.TryWakeWaiting(target))
         {
             return TypedResults.Conflict("The supervisor is changing phase. Read status and retry.");

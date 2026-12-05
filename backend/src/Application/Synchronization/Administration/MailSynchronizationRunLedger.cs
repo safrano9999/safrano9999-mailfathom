@@ -48,6 +48,7 @@ public sealed class MailSynchronizationRunLedger
     public void RecordRunQueued(MailAccountId accountId) =>
         this.Update(accountId, state => state with
         {
+            AwaitingCompletion = true,
             Phase = MailAccountRunPhase.WaitingForRunSlot,
             NextRunDueAt = null,
         });
@@ -57,6 +58,7 @@ public sealed class MailSynchronizationRunLedger
     public void RecordRunStarted(MailAccountId accountId) =>
         this.Update(accountId, state => state with
         {
+            AwaitingCompletion = true,
             Phase = MailAccountRunPhase.Running,
             NextRunDueAt = null,
         });
@@ -85,6 +87,7 @@ public sealed class MailSynchronizationRunLedger
 
         this.Update(accountId, state => state with
         {
+            AwaitingCompletion = false,
             LastRun = report with
             {
                 FailedSince = report.Failed ? state.LastRun?.FailedSince ?? report.EndedAt : null,
@@ -112,6 +115,7 @@ public sealed class MailSynchronizationRunLedger
 
         this.Update(accountId, state => state with
         {
+            AwaitingCompletion = false,
             Phase = MailAccountRunPhase.WaitingForNextRun,
             NextRunDueAt = dueAt,
             ConsecutiveFailureCount = consecutiveFailureCount,
