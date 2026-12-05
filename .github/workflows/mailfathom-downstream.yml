@@ -70,16 +70,27 @@ jobs:
       - name: Verify the runtime starts and the web client is present
         run: |
           set -euo pipefail
-          docker run -d --name mf-smoke --pull=never "mailfathom-candidate:$GITHUB_SHA"
-          trap 'docker rm -f mf-smoke >/dev/null' EXIT
-          docker cp mf-smoke:/app/wwwroot/app/index.html /tmp/client-entry.html || docker cp mf-smoke:/app/wwwroot/index.html /tmp/client-entry.html
-          grep -qi html /tmp/client-entry.html
-          for i in $(seq 1 60); do
-            if docker logs mf-smoke 2>&1 | grep -F 'Application started.' >/dev/null; then exit 0; fi
-            sleep 2
-          done
-          docker logs mf-smoke
-          exit 1
+          aspire_version="$(sed -n 's/.*Include="Aspire.Hosting.AppHost" Version="\([^"]*\)".*/\1/p' backend/Directory.Packages.props)"
+          dotnet tool install --global Aspire.Cli --version "$aspire_version"
+          bash scripts/build-schema-artifact.sh "$RUNNER_TEMP/schema" "$IMAGE_TAG"
+          export MAILFATHOM_IMAGE="mailfathom-candidate:$GITHUB_SHA" MAILFATHOM_PULL_POLICY=never
+          cd deploy/compose
+          mkdir -p secrets/mailfathom
+          openssl rand -hex 32 > secrets/postgres-superuser-password
+          openssl rand -hex 32 > secrets/mailfathom-database-password
+          cp config/10-mailfathom.json.example config/10-mailfathom.json
+          trap 'docker compose down -v' EXIT
+          docker compose up -d --wait postgres
+          docker compose exec -T postgres psql -U postgres -d mailfathom -v ON_ERROR_STOP=1 -c 'SET ROLE mailfathom' -f - < "$RUNNER_TEMP/schema/mailfathom-schema-$IMAGE_TAG.sql"
+          docker compose up -d --no-build mailfathom
+          docker compose cp mailfathom:/app/wwwroot/index.html "$RUNNER_TEMP/client-entry.html"
+          grep -qi html "$RUNNER_TEMP/client-entry.html"
+          curl --retry 40 --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://127.0.0.1:8081/health || { docker compose logs mailfathom; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mailfathom-schema-${{ inputs.image_tag }}
+          path: ${{ runner.temp }}/schema/*
+          if-no-files-found: error
       - uses: docker/login-action@v3
         with:
           registry: ghcr.io
