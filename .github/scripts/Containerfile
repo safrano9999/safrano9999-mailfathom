@@ -1,0 +1,3 @@
+# Source of truth: SCRIPTS/githubactions.
+FROM ghcr.io/fathomise/mailfathom@sha256:4e52cb70c7294c2995ed974a822805079955192206cb98b42c7dd825142edd68
+COPY build/published/MailFathom.Application.dll build/published/MailFathom.Application.pdb build/published/MailFathom.Host.dll build/published/MailFathom.Host.pdb /app/
