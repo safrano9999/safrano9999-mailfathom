@@ -90,6 +90,7 @@ public sealed class MailboxKnowledgeSearch : IEmailKnowledgeSearch
             // would let each of them mean whichever account carries it.
             ResolvedScope = scope,
             SenderAddress = query.SenderAddress,
+            SenderDomain = query.SenderDomain,
             RecipientAddress = query.RecipientAddress,
             SubjectFragment = query.SubjectFragment,
             ReceivedOnOrAfter = query.ReceivedOnOrAfter,

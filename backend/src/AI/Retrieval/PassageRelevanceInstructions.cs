@@ -40,6 +40,9 @@ internal static class PassageRelevanceInstructions
     /// <summary>Names the element carrying the sender the lookup narrowed to.</summary>
     internal const string SenderAddressElementName = "sender-address";
 
+    /// <summary>Names the exact sender domain filter in a relevance request.</summary>
+    internal const string SenderDomainElementName = "sender-domain";
+
     /// <summary>Names the element carrying the recipient the lookup narrowed to.</summary>
     internal const string RecipientAddressElementName = "recipient-address";
 
@@ -141,6 +144,7 @@ internal static class PassageRelevanceInstructions
         document.WriteQuoted(QueryTextElementName, query.QueryText);
 
         WriteNarrowing(document, SenderAddressElementName, query.SenderAddress);
+        WriteNarrowing(document, SenderDomainElementName, query.SenderDomain);
         WriteNarrowing(document, RecipientAddressElementName, query.RecipientAddress);
         WriteNarrowing(document, SubjectFragmentElementName, query.SubjectFragment);
         WriteNarrowing(document, ReceivedOnOrAfterElementName, Written(query.ReceivedOnOrAfter));
