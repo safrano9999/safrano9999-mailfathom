@@ -38,6 +38,12 @@ public sealed class MailAccountRunSignal
     /// <param name="account">The account whose run is worth bringing forward.</param>
     public void BringForward(MailAccountId account) => this.WaitFor(account).BringForward();
 
+    /// <summary>Ends an existing local wait without queuing a second pass behind an active supervisor.</summary>
+    /// <param name="account">The supervised mail account.</param>
+    /// <returns>Whether a registered wait was claimed.</returns>
+    public bool TryWakeWaiting(MailAccountId account) =>
+        this.accounts.TryGetValue(account, out var waiting) && waiting.BringForward(remember: false);
+
     /// <summary>Takes a raise standing against an account, so a run already under way answers it instead of the next one.</summary>
     /// <param name="account">The account whose run is already going.</param>
     /// <returns><see langword="true" /> when a raise was standing and this call spent it.</returns>
@@ -118,7 +124,7 @@ public sealed class MailAccountRunSignal
         private CancellationTokenSource? registered;
         private bool raised;
 
-        internal void BringForward()
+        internal bool BringForward(bool remember = true)
         {
             CancellationTokenSource? claimed;
 
@@ -128,9 +134,9 @@ public sealed class MailAccountRunSignal
 
                 if (claimed is null)
                 {
-                    this.raised = true;
+                    this.raised |= remember;
 
-                    return;
+                    return false;
                 }
 
                 // Taken off here rather than when the wait is disposed, so this raise is the one that ends this wait,
@@ -145,6 +151,7 @@ public sealed class MailAccountRunSignal
             // account's gate.
             claimed.Cancel();
             claimed.Dispose();
+            return true;
         }
 
         internal bool TakeRaise()
