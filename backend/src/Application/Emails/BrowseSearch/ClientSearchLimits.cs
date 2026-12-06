@@ -12,6 +12,8 @@ public sealed class ClientSearchLimits
     public ClientSearchLimits(int maximum)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximum);
+        // A page asks for one extra result to decide whether to issue a cursor.
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(maximum, int.MaxValue - 1);
         this.Maximum = maximum;
     }
 

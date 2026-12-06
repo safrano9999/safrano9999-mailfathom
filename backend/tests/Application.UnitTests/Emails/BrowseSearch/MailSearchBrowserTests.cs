@@ -202,6 +202,18 @@ public sealed class MailSearchBrowserTests
         Assert.Equal(RankedSearchList.MaximumRankedDepth, ranking.Limit);
     }
 
+    [Fact]
+    public async Task SearchPageAsync_ConfiguredHttpWindow_ReturnsResultsBeyondTheDefaultRankedDepth()
+    {
+        var index = IndexOver(RankedCorpus(201));
+        var browser = BrowserOver(index, searchLimits: new ClientSearchLimits(2000));
+
+        var page = await browser.SearchPageAsync(RequestFor(Query, pageSize: 2000), TestContext.Current.CancellationToken);
+
+        Assert.Equal(201, page.Results.Count);
+        Assert.Equal(2000, Assert.Single(index.RankedCandidatesCalls).Limit);
+    }
+
     /// <summary>A boundary means something only inside the list it was taken from, so one from another search is refused rather than followed.</summary>
     [Fact]
     public async Task SearchPageAsync_ACursorIssuedForAnotherSearch_IsRefused()
@@ -724,7 +736,8 @@ public sealed class MailSearchBrowserTests
         AccessAuthorization? authorization = null,
         IEmailAttachmentMatchReader? attachmentMatchReader = null,
         StubMailFolderParticipation? folderParticipation = null,
-        OfferedMailCategories? categories = null) => new(
+        OfferedMailCategories? categories = null,
+        ClientSearchLimits? searchLimits = null) => new(
         index,
         categories ?? StubMailCategories.OfferingNothing,
         attachmentMatchReader ?? new InMemoryEmailAttachmentMatchIndex(),
@@ -738,7 +751,8 @@ public sealed class MailSearchBrowserTests
         EmailSearchSnippetBounds.Default,
         egressGuard ?? SensitiveContentEgressGuards.Inactive(),
         new RecordingMailboxReadTelemetry(),
-        authorization ?? AccessAuthorizations.ForCallerGranted(MailFathomPermission.MailRead));
+        authorization ?? AccessAuthorizations.ForCallerGranted(MailFathomPermission.MailRead),
+        searchLimits);
 
     /// <summary>Builds the semantic half of a deployment that configured no embedding provider and activated nothing.</summary>
     private static SemanticEmailSearch LexicalOnlySemanticSearch() => new(
