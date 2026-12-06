@@ -1435,7 +1435,7 @@ which is what keeps a page from being filled by mail the filters exclude and the
 rather than the page being filled with the nearest mail — so a person told the search found nothing knows to write a
 different one.
 
-**Paging walks forward through a ranked list of up to 200 results by default.** Set `MAILFATHOM_SEARCH_MAX_RESULTS` in the container environment to change the maximum page size (default 50). A maximum above 200 also raises the ranked list depth to that value. For example, 2000 permits a 2000-result page or smaller pages through the top 2000. `nextCursor` continues it and `null` means the
+**Paging walks forward through a ranked list of up to 200 results by default.** Set `MAILFATHOM_HTTP_SEARCH_MAX_RESULTS` in the container environment to change the maximum page size (default 50). A maximum above 200 also raises the ranked list depth to that value. For example, 2000 permits a 2000-result page or smaller pages through the top 2000. MCP search keeps its independent maximum of 50. `nextCursor` continues it and `null` means the
 list ends there; a client keeps the pages it has already drawn, because a relevance order is recomputed per query and
 there is nothing to scroll back to. What a ranked cursor cannot promise is what the list route's promises: a message
 indexed between two pages can move across a boundary a client is holding and be seen twice or not at all. Somebody who

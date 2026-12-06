@@ -108,7 +108,7 @@ public sealed class MailSearchBrowser
         SensitiveContentEgressGuard egressGuard,
         IMailboxReadTelemetry readTelemetry,
         AccessAuthorization authorization,
-        RankedSearchLimits? searchLimits = null)
+        ClientSearchLimits? searchLimits = null)
     {
         ArgumentNullException.ThrowIfNull(searchIndexReader);
         ArgumentNullException.ThrowIfNull(categories);
@@ -164,7 +164,7 @@ public sealed class MailSearchBrowser
             await this.egressGuard.ReadPostureAcrossAccountsOfAsync(this.scopeResolver.User, cancellationToken));
 
         var rankedList = await this.RankedListAsync(request, cancellationToken);
-        var pageSize = EmailSearchResultLimit.FromRequested(request.PageSize, this.maximumSearchResults);
+        var pageSize = EmailSearchResultLimit.ForClientPage(request.PageSize, this.maximumSearchResults);
         var boundary = ContinuationBoundary(request.Cursor, rankedList);
 
         // Every value has been validated by this point, so a deployment serving this user no account answers the same

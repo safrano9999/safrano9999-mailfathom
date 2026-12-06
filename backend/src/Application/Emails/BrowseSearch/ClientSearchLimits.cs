@@ -2,17 +2,16 @@
 // Licensed under the GNU Affero General Public License, Version 3. See LICENSE in the project root for license information.
 // Project repository: https://github.com/fathomise/MailFathom
 
-namespace MailFathom.Application.Emails.Search;
+namespace MailFathom.Application.Emails.BrowseSearch;
 
-/// <summary>Deployment-wide bound on ranked mail returned by MCP and the client API.</summary>
-public sealed class RankedSearchLimits
+/// <summary>Deployment bound on ranked mail returned by the HTTP client API.</summary>
+public sealed class ClientSearchLimits
 {
-    /// <summary>Initializes a bound that can safely be multiplied by the hybrid ranking depth.</summary>
+    /// <summary>Initializes the HTTP search page bound.</summary>
     /// <param name="maximum">The maximum number of results a caller may request.</param>
-    public RankedSearchLimits(int maximum)
+    public ClientSearchLimits(int maximum)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maximum);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(maximum, int.MaxValue / 4);
         this.Maximum = maximum;
     }
 

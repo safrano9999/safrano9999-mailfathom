@@ -19,7 +19,6 @@ namespace MailFathom.Mcp.Tools;
 /// <summary>Publishes the <c>search_emails</c> tool over the <see cref="MailboxSearchReader" /> use case.</summary>
 /// <param name="mailboxSearchReader">Answers the search from the local mailbox copy.</param>
 /// <param name="snippetBounds">How much of a message's body this deployment lets one result show.</param>
-/// <param name="searchLimits">The configured ranked search bound.</param>
 /// <param name="accountCatalog">Names the accounts a result publishes, which is the outward half of what the scope arguments do inward.</param>
 /// <remarks>
 /// <para>
@@ -51,8 +50,7 @@ namespace MailFathom.Mcp.Tools;
 internal sealed class SearchEmailsTool(
     MailboxSearchReader mailboxSearchReader,
     EmailSearchSnippetBounds snippetBounds,
-    ICallerMailAccountCatalog accountCatalog,
-    RankedSearchLimits? searchLimits = null)
+    ICallerMailAccountCatalog accountCatalog)
 {
     /// <summary>The name the tool is advertised and called under.</summary>
     /// <remarks>Snake case because it is the naming the Model Context Protocol tool ecosystem uses; the C# member naming stops at the boundary.</remarks>
@@ -145,7 +143,7 @@ internal sealed class SearchEmailsTool(
         bool? hasAttachments = null,
         [Description(MailboxFilterDescriptions.Category)]
         string? category = null,
-        [Description("How many ranked results to return, up to the configured maximum (50 by default). Omit to request up to 20. A value outside the range is refused rather than clamped, so a window is never smaller than it claims to be.")]
+        [Description("How many ranked results to return, from 1 to 50. Omit to take the default of 20. A value outside the range is refused rather than clamped, so a window is never smaller than it claims to be.")]
         int? resultLimit = null,
         [Description(MailboxFilterDescriptions.SenderDomain)]
         string? senderDomain = null,
@@ -172,10 +170,6 @@ internal sealed class SearchEmailsTool(
 
         var result = await mailboxSearchReader.SearchEmailsAsync(request, cancellationToken);
 
-        return SearchEmailsToolResult.From(
-            result,
-            snippetBounds,
-            await PublishedAccountNames.FromAsync(accountCatalog, cancellationToken),
-            searchLimits?.Maximum ?? EmailSearchResultLimit.MaximumValue);
+        return SearchEmailsToolResult.From(result, snippetBounds, await PublishedAccountNames.FromAsync(accountCatalog, cancellationToken));
     }
 }

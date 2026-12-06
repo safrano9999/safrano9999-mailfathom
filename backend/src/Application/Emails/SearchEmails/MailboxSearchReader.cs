@@ -91,8 +91,6 @@ public sealed class MailboxSearchReader
     private readonly AccessAuthorization authorization;
     private readonly OfferedMailCategories offeredCategories;
 
-    private readonly int maximumSearchResults;
-
     /// <summary>Initializes the use case.</summary>
     /// <param name="searchIndexReader">Ranks mail against the query text and reads the window a ranking selected.</param>
     /// <param name="attachmentMatchReader">Reads which attachment of a result the query reached, and where inside the file.</param>
@@ -104,7 +102,6 @@ public sealed class MailboxSearchReader
     /// <param name="readTelemetry">Publishes the search as the operation it is, beside the call it happened inside.</param>
     /// <param name="authorization">Answers which principal reached this use case.</param>
     /// <param name="offeredCategories">Reads a category filter against what the accounts offer, and puts on each published summary what its account shows.</param>
-    /// <param name="searchLimits">The configured ranked search bound.</param>
     /// <exception cref="ArgumentNullException">Thrown when any argument is <see langword="null" />.</exception>
     public MailboxSearchReader(
         IEmailSearchIndexReader searchIndexReader,
@@ -116,8 +113,7 @@ public sealed class MailboxSearchReader
         SensitiveContentEgressGuard egressGuard,
         IMailboxReadTelemetry readTelemetry,
         AccessAuthorization authorization,
-        OfferedMailCategories offeredCategories,
-        RankedSearchLimits? searchLimits = null)
+        OfferedMailCategories offeredCategories)
     {
         ArgumentNullException.ThrowIfNull(searchIndexReader);
         ArgumentNullException.ThrowIfNull(attachmentMatchReader);
@@ -130,7 +126,6 @@ public sealed class MailboxSearchReader
         ArgumentNullException.ThrowIfNull(authorization);
         ArgumentNullException.ThrowIfNull(offeredCategories);
 
-        this.maximumSearchResults = searchLimits?.Maximum ?? EmailSearchResultLimit.MaximumValue;
         this.searchIndexReader = searchIndexReader;
         this.attachmentMatchReader = attachmentMatchReader;
         this.semanticSearch = semanticSearch;
@@ -225,7 +220,7 @@ public sealed class MailboxSearchReader
 
         var queryText = EmailSearchQueryText.Create(request.QueryText);
         var selection = await this.ReadableSelectionAsync(request, cancellationToken);
-        var resultLimit = EmailSearchResultLimit.FromRequested(request.ResultLimit, this.maximumSearchResults);
+        var resultLimit = EmailSearchResultLimit.FromRequested(request.ResultLimit);
 
         // Every filter has been validated by this point, so a deployment that serves no account answers the same
         // refusals a deployment that serves several does, and only then reports that it holds nothing to search.

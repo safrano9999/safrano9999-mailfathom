@@ -2,6 +2,7 @@
 // Licensed under the GNU Affero General Public License, Version 3. See LICENSE in the project root for license information.
 // Project repository: https://github.com/fathomise/MailFathom
 
+using MailFathom.Application.Emails.BrowseSearch;
 using MailFathom.Application.Emails.Mailboxes;
 using MailFathom.Application.Emails.Search;
 using Xunit;
@@ -14,10 +15,11 @@ public sealed class EmailSearchWindowBoundsTests
     [Fact]
     public void ResultLimit_ConfiguredMaximum_AcceptsTheBoundaryAndRejectsLargerRequests()
     {
-        var limits = new RankedSearchLimits(2000);
-        Assert.Equal(2000, EmailSearchResultLimit.FromRequested(2000, limits.Maximum).Value);
-        Assert.Equal(20, EmailSearchResultLimit.FromRequested(null, limits.Maximum).Value);
-        Assert.Throws<EmailSearchResultLimitOutOfRangeException>(() => EmailSearchResultLimit.FromRequested(2001, limits.Maximum));
+        var limits = new ClientSearchLimits(2000);
+        Assert.Throws<EmailSearchResultLimitOutOfRangeException>(() => EmailSearchResultLimit.FromRequested(2000));
+        Assert.Equal(2000, EmailSearchResultLimit.ForClientPage(2000, limits.Maximum).Value);
+        Assert.Equal(20, EmailSearchResultLimit.ForClientPage(null, limits.Maximum).Value);
+        Assert.Throws<EmailSearchResultLimitOutOfRangeException>(() => EmailSearchResultLimit.ForClientPage(2001, limits.Maximum));
     }
 
     [Theory]
