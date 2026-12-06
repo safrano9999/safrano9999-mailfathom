@@ -185,7 +185,7 @@ internal sealed class EmailVectorSearchIndexReader(MailFathomDbContext dbContext
 
         return
         [
-            .. hits.Select(static hit => new RankedEmailCandidate(
+            .. hits.Select(hit => new RankedEmailCandidate(
                 new EmailTimelinePosition(hit.ReceivedAt, StoredEmailId.Create(hit.StoredEmailId)),
                 (float)hit.Distance)
             {
