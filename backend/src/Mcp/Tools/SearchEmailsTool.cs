@@ -172,6 +172,10 @@ internal sealed class SearchEmailsTool(
 
         var result = await mailboxSearchReader.SearchEmailsAsync(request, cancellationToken);
 
-        return SearchEmailsToolResult.From(result, snippetBounds, await PublishedAccountNames.FromAsync(accountCatalog, cancellationToken), searchLimits?.Maximum ?? EmailSearchResultLimit.MaximumValue);
+        return SearchEmailsToolResult.From(
+            result,
+            snippetBounds,
+            await PublishedAccountNames.FromAsync(accountCatalog, cancellationToken),
+            searchLimits?.Maximum ?? EmailSearchResultLimit.MaximumValue);
     }
 }
