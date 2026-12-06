@@ -23,7 +23,7 @@ namespace MailFathom.Application.Emails.Search;
 /// </para>
 /// <para>
 /// Being a struct, <see langword="default" /> is reachable and carries a value of zero, which names no window.
-/// <see cref="IsSpecified" /> reports that. Every limit a search uses arrives through <see cref="Create" /> or
+/// <see cref="IsSpecified" /> reports that. Every limit a search uses arrives through <see cref="Create(int)" /> or
 /// <see cref="FromRequested" />, so the default cannot reach a query from a request.
 /// </para>
 /// </remarks>
