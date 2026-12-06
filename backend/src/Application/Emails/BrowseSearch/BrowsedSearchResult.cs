@@ -13,6 +13,7 @@ namespace MailFathom.Application.Emails.BrowseSearch;
 /// <param name="Snippets">The highlighted extracts around what the query matched, in the order the body carries them, and empty where the message matched by meaning or on its headers alone.</param>
 /// <param name="MatchedBy">Which ranking found this result.</param>
 /// <param name="AttachmentMatches">What the message's attachments contributed, each naming its file and the place inside it, and empty where the query reached none of them.</param>
+/// <param name="CosineSimilarity">The best measured passage cosine similarity when available.</param>
 /// <param name="IsDepictedMatch">Whether a model's description of an attached picture is the whole of this message's claim on the query.</param>
 /// <remarks>
 /// <para>
@@ -52,8 +53,5 @@ public sealed record BrowsedSearchResult(
     IReadOnlyList<string> Snippets,
     SearchMatchOrigin MatchedBy,
     IReadOnlyList<EmailAttachmentMatch> AttachmentMatches,
-    bool IsDepictedMatch)
-{
-    /// <summary>Gets the best measured cosine similarity, when available.</summary>
-    public float? CosineSimilarity { get; init; }
-}
+    bool IsDepictedMatch,
+    float? CosineSimilarity = null);

@@ -381,7 +381,8 @@ public sealed class MailSearchBrowser
                     match.Snippets,
                     ranking.OriginOf(match.Summary.StoredEmailId),
                     match.AttachmentMatches,
-                    match.IsDepictedMatch) { CosineSimilarity = ranking.Similarities.GetValueOrDefault(match.Summary.StoredEmailId) }),
+                    match.IsDepictedMatch,
+                    ranking.Similarities.GetValueOrDefault(match.Summary.StoredEmailId))),
             ];
         }
 
@@ -421,7 +422,8 @@ public sealed class MailSearchBrowser
                     SensitiveContentEgressPoint.ClientMailSearch,
                     match.AttachmentMatches,
                     cancellationToken),
-                match.IsDepictedMatch) { CosineSimilarity = ranking.Similarities.GetValueOrDefault(match.Summary.StoredEmailId) });
+                match.IsDepictedMatch,
+                ranking.Similarities.GetValueOrDefault(match.Summary.StoredEmailId)));
         }
 
         scan.Completed();

@@ -279,6 +279,7 @@ internal sealed record ClientMailSearchResponse(
 /// <param name="Snippets">The extracts around what matched, each marking the matched words with <c>**</c>, and empty where nothing in the body matched.</param>
 /// <param name="MatchedBy">Which ranking found this result: <c>LexicalRanking</c>, <c>SemanticRanking</c>, or <c>BothRankings</c>.</param>
 /// <param name="AttachmentMatches">The attachments of this message the query reached, each naming the file, the place inside it, and bounded extracts of its text.</param>
+/// <param name="CosineSimilarity">The best measured passage cosine similarity when available.</param>
 /// <param name="IsDepictedMatch">Whether a description of an attached picture is the whole of this message's claim on the query.</param>
 /// <param name="Spam">What spam classification concluded about the message, or <see langword="null" /> where nothing has classified it.</param>
 /// <param name="Sender">The facts about who sent the message that a row's sender mark is chosen from.</param>
@@ -338,11 +339,9 @@ internal sealed record ClientMailSearchResultResponse(
     ClientMailReportResponse? Report,
     ClientMailReceiptSummaryResponse? Receipts,
     IReadOnlyList<ClientMailCategoryResponse> Categories,
-    bool LocalOnly)
+    bool LocalOnly,
+    float? CosineSimilarity = null)
 {
-    /// <summary>Gets the best measured cosine similarity, when available.</summary>
-    public float? CosineSimilarity { get; init; }
-
     /// <summary>Describes one result for the wire.</summary>
     /// <param name="result">The result the use case read.</param>
     /// <param name="senderPhotos">The photo each sender of the page is drawn by, keyed by their address.</param>
@@ -377,7 +376,8 @@ internal sealed record ClientMailSearchResultResponse(
         ClientMailReportResponse.For(result.Email.Report),
         ClientMailReceiptSummaryResponse.For(result.Email.Receipts),
         ClientMailCategoryResponse.For(result.Email.Categories),
-        result.Email.IsLocalOnly) { CosineSimilarity = result.CosineSimilarity };
+        result.Email.IsLocalOnly,
+        result.CosineSimilarity);
 }
 
 /// <summary>One attachment of a result the query reached, and where inside the file it was reached.</summary>
