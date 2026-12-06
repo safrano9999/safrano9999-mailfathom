@@ -265,6 +265,40 @@ public sealed class OutboundResiliencePipelineTests
         Assert.Equal(1, await occupyingExecution);
     }
 
+    /// <summary>An embedding caller waits for capacity and proceeds when the active call finishes.</summary>
+    [Fact]
+    public async Task ExecuteAsync_AiProviderAtCapacity_WaitsForSlot()
+    {
+        using var host = OutboundResilienceTestHost.WithConfiguredSettings(
+            ("AiProviderInvocation:ConcurrencyLimit", "1"));
+        var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var token = TestContext.Current.CancellationToken;
+        var first = host.Executor.ExecuteAsync(
+            OutboundDependency.AiProviderInvocation,
+            async _ =>
+            {
+                started.SetResult();
+                await release.Task.WaitAsync(token);
+                return 1;
+            },
+            token);
+        await started.Task.WaitAsync(token);
+        var second = host.Executor.ExecuteAsync(
+            OutboundDependency.AiProviderInvocation, _ => Task.FromResult(2), token);
+        try
+        {
+            Assert.False(second.IsCompleted);
+        }
+        finally
+        {
+            release.SetResult();
+        }
+
+        Assert.Equal(1, await first);
+        Assert.Equal(2, await second);
+    }
+
     /// <summary>Two retry layers around one call multiply their attempt counts into a storm nobody configured.</summary>
     [Fact]
     public async Task ExecuteAsync_SameDependencyNested_FailsInsteadOfRetryingAtTwoLayers()

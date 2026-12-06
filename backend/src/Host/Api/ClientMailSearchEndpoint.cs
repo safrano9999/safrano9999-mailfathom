@@ -340,6 +340,9 @@ internal sealed record ClientMailSearchResultResponse(
     IReadOnlyList<ClientMailCategoryResponse> Categories,
     bool LocalOnly)
 {
+    /// <summary>Gets the best measured cosine similarity, when available.</summary>
+    public float? CosineSimilarity { get; init; }
+
     /// <summary>Describes one result for the wire.</summary>
     /// <param name="result">The result the use case read.</param>
     /// <param name="senderPhotos">The photo each sender of the page is drawn by, keyed by their address.</param>
@@ -374,7 +377,7 @@ internal sealed record ClientMailSearchResultResponse(
         ClientMailReportResponse.For(result.Email.Report),
         ClientMailReceiptSummaryResponse.For(result.Email.Receipts),
         ClientMailCategoryResponse.For(result.Email.Categories),
-        result.Email.IsLocalOnly);
+        result.Email.IsLocalOnly) { CosineSimilarity = result.CosineSimilarity };
 }
 
 /// <summary>One attachment of a result the query reached, and where inside the file it was reached.</summary>

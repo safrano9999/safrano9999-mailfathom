@@ -57,7 +57,10 @@ internal sealed class OutboundDependencyResilienceOptions
     public TimeSpan CircuitBreakerBreakDuration { get; set; } = TimeSpan.FromSeconds(15);
 
     /// <summary>Gets or sets the number of executions of this dependency class allowed to run at the same time.</summary>
-    /// <remarks>The limiter is the backpressure boundary: work beyond the limit is rejected rather than queued, so a slow dependency cannot accumulate unbounded in-flight operations.</remarks>
     [Range(1, 1000)]
     public int ConcurrencyLimit { get; set; } = 8;
+
+    /// <summary>Gets or sets the number of callers allowed to wait for a concurrency slot per instance.</summary>
+    [Range(0, 1000)]
+    public int ConcurrencyQueueLimit { get; set; }
 }

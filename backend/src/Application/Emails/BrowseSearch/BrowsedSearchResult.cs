@@ -52,4 +52,8 @@ public sealed record BrowsedSearchResult(
     IReadOnlyList<string> Snippets,
     SearchMatchOrigin MatchedBy,
     IReadOnlyList<EmailAttachmentMatch> AttachmentMatches,
-    bool IsDepictedMatch);
+    bool IsDepictedMatch)
+{
+    /// <summary>Gets the best measured cosine similarity, when available.</summary>
+    public float? CosineSimilarity { get; init; }
+}

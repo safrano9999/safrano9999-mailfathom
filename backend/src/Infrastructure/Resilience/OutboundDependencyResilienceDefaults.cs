@@ -36,6 +36,7 @@ internal static class OutboundDependencyResilienceDefaults
         options.CircuitBreakerSamplingDuration = defaults.CircuitBreakerSamplingDuration;
         options.CircuitBreakerBreakDuration = defaults.CircuitBreakerBreakDuration;
         options.ConcurrencyLimit = defaults.ConcurrencyLimit;
+        options.ConcurrencyQueueLimit = defaults.ConcurrencyQueueLimit;
     }
 
     private static OutboundDependencyResilienceOptions CreateFor(OutboundDependency dependency) => dependency switch
@@ -117,6 +118,7 @@ internal static class OutboundDependencyResilienceDefaults
             CircuitBreakerSamplingDuration = TimeSpan.FromSeconds(60),
             CircuitBreakerBreakDuration = TimeSpan.FromSeconds(30),
             ConcurrencyLimit = 4,
+            ConcurrencyQueueLimit = 32,
         },
 
         // A token endpoint is a fast, highly available HTTP service, and its answer gates a mailbox session that is

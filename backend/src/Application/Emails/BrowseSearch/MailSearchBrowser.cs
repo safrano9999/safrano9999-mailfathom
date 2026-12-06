@@ -329,7 +329,13 @@ public sealed class MailSearchBrowser
             lexicalCandidates,
             semanticRankings.Written,
             EmailSearchRetrievalMode.Hybrid,
-            semantic.Capability);
+            semantic.Capability)
+        {
+            Similarities = semanticRankings.Written.Concat(semanticRankings.Depicted)
+                .Where(static candidate => candidate.CosineSimilarity.HasValue)
+                .GroupBy(static candidate => candidate.StoredEmailId)
+                .ToDictionary(static group => group.Key, static group => group.Max(candidate => candidate.CosineSimilarity)),
+        };
     }
 
     /// <summary>Validates what the request asked for and restricts the search to the accounts its user owns.</summary>
@@ -375,7 +381,7 @@ public sealed class MailSearchBrowser
                     match.Snippets,
                     ranking.OriginOf(match.Summary.StoredEmailId),
                     match.AttachmentMatches,
-                    match.IsDepictedMatch)),
+                    match.IsDepictedMatch) { CosineSimilarity = ranking.Similarities.GetValueOrDefault(match.Summary.StoredEmailId) }),
             ];
         }
 
@@ -415,7 +421,7 @@ public sealed class MailSearchBrowser
                     SensitiveContentEgressPoint.ClientMailSearch,
                     match.AttachmentMatches,
                     cancellationToken),
-                match.IsDepictedMatch));
+                match.IsDepictedMatch) { CosineSimilarity = ranking.Similarities.GetValueOrDefault(match.Summary.StoredEmailId) });
         }
 
         scan.Completed();
@@ -445,6 +451,9 @@ public sealed class MailSearchBrowser
         EmailSearchRetrievalMode RetrievalMode,
         SemanticSearchCapability SemanticSearch)
     {
+        /// <summary>Gets the best measured passage similarity per email for this query.</summary>
+        public IReadOnlyDictionary<StoredEmailId, float?> Similarities { get; init; } = new Dictionary<StoredEmailId, float?>();
+
         private readonly HashSet<StoredEmailId> lexicalIds =
             [.. LexicalCandidates.Select(static candidate => candidate.StoredEmailId)];
 

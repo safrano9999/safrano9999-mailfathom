@@ -29,6 +29,9 @@ namespace MailFathom.Application.Emails.Search;
 /// <param name="Score">What the producing ordering scored this email, meaningful only within that one ordering.</param>
 public sealed record RankedEmailCandidate(EmailTimelinePosition Position, float Score)
 {
+    /// <summary>Gets the measured cosine similarity when the active profile uses cosine distance.</summary>
+    public float? CosineSimilarity { get; init; }
+
     /// <summary>Gets the order a ranked result is published in: best score first, ties settled by the timeline.</summary>
     /// <remarks>
     /// <para>

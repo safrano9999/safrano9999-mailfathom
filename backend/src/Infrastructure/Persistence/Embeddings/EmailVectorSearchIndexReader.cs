@@ -187,7 +187,12 @@ internal sealed class EmailVectorSearchIndexReader(MailFathomDbContext dbContext
         [
             .. hits.Select(static hit => new RankedEmailCandidate(
                 new EmailTimelinePosition(hit.ReceivedAt, StoredEmailId.Create(hit.StoredEmailId)),
-                (float)hit.Distance)),
+                (float)hit.Distance)
+            {
+                CosineSimilarity = profile.Identity.DistanceMetric == EmbeddingDistanceMetric.Cosine
+                    ? Math.Clamp(1f - (float)hit.Distance, -1f, 1f)
+                    : null,
+            }),
         ];
     }
 

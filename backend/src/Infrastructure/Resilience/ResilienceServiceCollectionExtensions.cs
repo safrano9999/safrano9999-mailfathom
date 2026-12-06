@@ -171,7 +171,7 @@ public static class ResilienceServiceCollectionExtensions
         // recipient reaches the log. Its metering stays on; the events below replace its logging.
         builder.ConfigureTelemetry(new TelemetryOptions { LoggerFactory = NullLoggerFactory.Instance });
 
-        builder.AddConcurrencyLimiter(options.ConcurrencyLimit);
+        builder.AddConcurrencyLimiter(options.ConcurrencyLimit, options.ConcurrencyQueueLimit);
         builder.AddTimeout(options.TotalTimeout);
 
         if (options.MaxAttempts > 1)

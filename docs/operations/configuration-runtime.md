@@ -435,6 +435,7 @@ Settings, per class:
 | `Resilience:<Class>:CircuitBreakerMinimumThroughput` | int | 2 – 1000 |
 | `Resilience:<Class>:CircuitBreakerSamplingDuration` / `CircuitBreakerBreakDuration` | TimeSpan | — |
 | `Resilience:<Class>:ConcurrencyLimit` | int | 1 – 1000; **one process's** — a deployment of *n* replicas admits up to *n* × this at once, so divide it by the replica count where a remote dependency's own concurrency is what is being respected |
+| `Resilience:<Class>:ConcurrencyQueueLimit` | int | 0–1000 waiting calls per dependency instance. Defaults to 32 for AI provider invocations and zero for other dependencies. Waiting calls share the instance FIFO and respect caller cancellation. |
 
 Defaults, per class:
 
