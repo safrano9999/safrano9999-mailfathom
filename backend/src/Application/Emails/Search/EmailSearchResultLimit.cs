@@ -23,7 +23,7 @@ namespace MailFathom.Application.Emails.Search;
 /// </para>
 /// <para>
 /// Being a struct, <see langword="default" /> is reachable and carries a value of zero, which names no window.
-/// <see cref="IsSpecified" /> reports that. Every limit a search uses arrives through <see cref="Create" /> or
+/// <see cref="IsSpecified" /> reports that. Every limit a search uses arrives through <see cref="Create(int)" /> or
 /// <see cref="FromRequested" />, so the default cannot reach a query from a request.
 /// </para>
 /// </remarks>
@@ -51,9 +51,7 @@ public readonly record struct EmailSearchResultLimit
     /// <param name="value">The requested number of results.</param>
     /// <returns>The validated limit.</returns>
     /// <exception cref="EmailSearchResultLimitOutOfRangeException">Thrown when <paramref name="value" /> is below one or above <see cref="MaximumValue" />.</exception>
-    public static EmailSearchResultLimit Create(int value) => value is >= 1 and <= MaximumValue
-        ? new EmailSearchResultLimit(value)
-        : throw new EmailSearchResultLimitOutOfRangeException(value, MaximumValue);
+    public static EmailSearchResultLimit Create(int value) => Create(value, MaximumValue);
 
     /// <summary>Creates a limit from a request that may not have named one.</summary>
     /// <param name="value">The requested number of results, or <see langword="null" /> when the request named none.</param>
@@ -62,6 +60,17 @@ public readonly record struct EmailSearchResultLimit
     public static EmailSearchResultLimit FromRequested(int? value) => value is { } requested
         ? Create(requested)
         : Default;
+
+    /// <summary>Validates an HTTP page size against the client API deployment setting.</summary>
+    /// <param name="value">The requested page size, or null for the default.</param>
+    /// <param name="maximum">The maximum for the client API.</param>
+    /// <returns>The validated page size.</returns>
+    internal static EmailSearchResultLimit ForClientPage(int? value, int maximum) =>
+        Create(value ?? Math.Min(DefaultValue, maximum), maximum);
+
+    private static EmailSearchResultLimit Create(int value, int maximum) => value >= 1 && value <= maximum
+        ? new EmailSearchResultLimit(value)
+        : throw new EmailSearchResultLimitOutOfRangeException(value, maximum);
 
     /// <inheritdoc />
     public override string ToString() => this.Value.ToString(CultureInfo.InvariantCulture);
